@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes Studio Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@300;400;700&family=Caveat:wght@400;500;700&family=Reenie+Beanie&family=Patrick+Hand&family=Indie+Flower&family=Architects+Daughter&family=Homemade+Apple&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & ROOT ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0f0d0b;
+  --surface:#181410;
+  --sidebar:#141210;
+  --card:#1e1a15;
+  --card2:#252018;
+  --border:#332b20;
+  --border2:#3d3328;
+  --amber:#d97706;
+  --amber2:#f59e0b;
+  --amber3:#fbbf24;
+  --amber4:#fef3c7;
+  --text:#f0e4cc;
+  --text2:#b8a88a;
+  --text3:#7a6a52;
+  --red:#e04e4e;
+  --green:#10b981;
+  --blue:#3b82f6;
+  --purple:#8b5cf6;
+  --sidebar-w:280px;
+  --header-h:58px;
+  --toolbar-h:52px;
+}
+
+html,body{height:100%;overflow:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+
+/* grain */
+body::after{content:'';position:fixed;inset:0;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999}
+
+/* ===== HEADER ===== */
+.hdr{
+  height:var(--header-h);flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  z-index:200;
+}
+.logo{font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--amber3);letter-spacing:-0.5px;display:flex;align-items:center;gap:10px}
+.logo-badge{font-family:'DM Sans',sans-serif;font-size:10px;font-weight:700;background:linear-gradient(135deg,var(--amber),#ea580c);color:#0f0d0b;padding:3px 8px;border-radius:6px;letter-spacing:1px}
+
+/* Page tabs in header */
+.page-tabs{display:flex;gap:2px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:3px}
+.ptab{padding:7px 18px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text3);transition:all .2s;white-space:nowrap}
+.ptab.active{background:var(--amber);color:#0f0d0b;font-weight:700}
+.ptab:not(.active):hover{background:var(--border);color:var(--text2)}
+
+.hdr-actions{display:flex;gap:8px;align-items:center}
+.hbtn{padding:8px 16px;border-radius:8px;border:1px solid var(--border2);background:var(--card);color:var(--text2);font-size:12px;font-weight:500;cursor:pointer;transition:all .18s;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.hbtn:hover{border-color:var(--amber);color:var(--amber2)}
+.hbtn.primary{background:linear-gradient(135deg,var(--amber),#ea580c);color:#0f0d0b;font-weight:700;border-color:transparent;box-shadow:0 2px 12px rgba(217,119,6,.3)}
+.hbtn.primary:hover{transform:translateY(-1px);box-shadow:0 4px 18px rgba(217,119,6,.45)}
+
+/* ===== APP BODY (below header) ===== */
+.app-body{flex:1;display:flex;overflow:hidden}
+
+/* ===== PAGES (outer containers for each "section") ===== */
+.app-page{display:none;width:100%;height:100%}
+.app-page.visible{display:flex}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  height:100%;
+  background:var(--sidebar);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.sb-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
+.sbtab{flex:1;padding:11px 4px;text-align:center;font-size:11px;font-weight:600;cursor:pointer;color:var(--text3);border:none;background:transparent;border-bottom:2px solid transparent;transition:all .18s;letter-spacing:.4px}
+.sbtab.active{color:var(--amber2);border-bottom-color:var(--amber2)}
+.sbtab:hover:not(.active){color:var(--text2)}
+
+.sb-content{flex:1;overflow-y:auto;padding:16px}
+.sb-content::-webkit-scrollbar{width:4px}
+.sb-content::-webkit-scrollbar-track{background:transparent}
+.sb-content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+.sb-panel{display:none}
+.sb-panel.active{display:block}
+
+.sec-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.8px;color:var(--text3);margin:0 0 10px;display:flex;align-items:center;gap:6px}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.section{margin-bottom:20px}
+
+label.lbl{display:block;font-size:11px;color:var(--text3);margin-bottom:5px;font-weight:500}
+
+select{
+  width:100%;padding:9px 32px 9px 11px;
+  background:var(--card2);border:1px solid var(--border2);border-radius:9px;
+  color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237a6a52' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;
+  transition:border-color .18s;margin-bottom:8px;
+}
+select:focus{outline:none;border-color:var(--amber)}
+select option{background:#1e1a15}
+
+.srow{margin-bottom:10px}
+
+/* Slider */
+.slrow{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.slrow label{font-size:11px;color:var(--text3);min-width:70px;font-weight:500}
+.slrow input[type=range]{flex:1;-webkit-appearance:none;height:3px;background:var(--border2);border-radius:3px;outline:none}
+.slrow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--amber2);cursor:pointer;box-shadow:0 0 0 2px rgba(245,158,11,.25)}
+.slval{font-size:11px;color:var(--amber2);min-width:34px;text-align:right;font-weight:600}
+
+/* Color dots */
+.cdots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.cdot{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;flex-shrink:0}
+.cdot.sel{border-color:var(--amber3);transform:scale(1.2);box-shadow:0 0 0 1px var(--amber3)}
+.cdot:hover:not(.sel){transform:scale(1.1)}
+
+/* Font preview */
+.fpreview{padding:10px 12px;background:rgba(255,254,245,.05);border:1px solid var(--border);border-radius:8px;font-size:16px;color:rgba(255,254,245,.7);text-align:center;margin-top:4px;margin-bottom:8px}
+
+/* Sidebar buttons */
+.sbtn{width:100%;padding:10px;border-radius:9px;border:1px solid var(--border2);background:var(--card2);color:var(--text2);font-size:12px;font-weight:500;cursor:pointer;transition:all .18s;text-align:center;margin-bottom:6px;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px}
+.sbtn:hover{border-color:var(--amber);color:var(--amber2);background:rgba(217,119,6,.08)}
+.sbtn.sbtn-primary{background:linear-gradient(135deg,var(--amber),#ea580c);color:#0f0d0b;font-weight:700;border-color:transparent;box-shadow:0 2px 10px rgba(217,119,6,.3)}
+.sbtn.sbtn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(217,119,6,.4)}
+.sbtn.sbtn-danger{border-color:#ef4444;color:#f87171;background:rgba(239,68,68,.07)}
+.sbtn.sbtn-danger:hover{background:rgba(239,68,68,.15)}
+
+/* Ink color row */
+.ink-dots{display:flex;gap:6px;flex-wrap:wrap}
+.inkdot{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s}
+.inkdot.sel{border-color:var(--amber3);transform:scale(1.2)}
+.inkdot:hover:not(.sel){transform:scale(1.1)}
+
+/* Sticker grid */
+.sticker-grid{display:flex;flex-wrap:wrap;gap:4px}
+.stico{font-size:22px;cursor:pointer;padding:4px 5px;border-radius:6px;transition:background .15s;line-height:1}
+.stico:hover{background:var(--border2)}
+
+/* Page list in sidebar */
+.page-list{display:flex;flex-direction:column;gap:4px}
+.page-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--card2);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .18s}
+.page-item:hover{border-color:var(--amber);background:rgba(217,119,6,.06)}
+.page-item.current-page{border-color:var(--amber2);background:rgba(245,158,11,.1)}
+.pi-num{width:22px;height:22px;border-radius:50%;background:var(--border2);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--text2);flex-shrink:0}
+.pi-name{font-size:12px;flex:1;color:var(--text2)}
+.pi-del{width:20px;height:20px;border-radius:50%;background:transparent;border:1px solid transparent;color:var(--text3);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.pi-del:hover{background:rgba(239,68,68,.2);border-color:#ef4444;color:#f87171}
+
+/* ===== EDITOR AREA ===== */
+.editor-area{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+
+/* Toolbar */
+.toolbar{
+  height:var(--toolbar-h);flex-shrink:0;
+  display:flex;align-items:center;gap:6px;padding:0 16px;
+  background:var(--surface);border-bottom:1px solid var(--border);
+  overflow-x:auto;
+}
+.toolbar::-webkit-scrollbar{height:0}
+.tg{display:flex;gap:3px;padding-right:10px;border-right:1px solid var(--border);flex-shrink:0}
+.tg:last-child{border-right:none;padding-right:0}
+.tbtn{padding:6px 12px;border-radius:7px;border:1px solid var(--border);background:var(--card);color:var(--text2);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:4px;white-space:nowrap;font-family:'DM Sans',sans-serif;flex-shrink:0}
+.tbtn:hover{border-color:var(--amber);color:var(--amber2);background:rgba(217,119,6,.08)}
+.tbtn.t-accent{background:rgba(217,119,6,.12);border-color:var(--amber);color:var(--amber3)}
+.tbtn.t-red{background:rgba(239,68,68,.08);border-color:#ef4444;color:#f87171}
+.tbtn.t-green{background:rgba(16,185,129,.08);border-color:#10b981;color:#34d399}
+.tbtn.t-blue{background:rgba(59,130,246,.08);border-color:#3b82f6;color:#93c5fd}
+.tsep{width:1px;background:var(--border);flex-shrink:0;align-self:stretch;margin:8px 4px}
+.tspc{flex:1}
+.pbadge{padding:5px 12px;background:var(--card);border:1px solid var(--border);border-radius:6px;font-size:11px;color:var(--text3);white-space:nowrap;flex-shrink:0}
+.pbadge b{color:var(--amber2)}
+
+/* Canvas */
+.canvas{
+  flex:1;overflow:auto;
+  padding:48px 60px 80px;
+  display:flex;gap:60px;
+  align-items:flex-start;
+}
+.canvas::-webkit-scrollbar{width:8px;height:8px}
+.canvas::-webkit-scrollbar-track{background:rgba(255,255,255,.02)}
+.canvas::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* Welcome */
+.welcome{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex:1;gap:14px;padding:60px;text-align:center;min-height:100%;
+}
+.w-icon{font-size:64px;filter:drop-shadow(0 8px 20px rgba(217,119,6,.35))}
+.w-title{font-family:'Playfair Display',serif;font-size:32px;font-weight:900;color:var(--amber3)}
+.w-sub{color:var(--text3);font-size:14px;max-width:320px;line-height:1.65}
+.w-cta{margin-top:8px;padding:13px 32px;background:linear-gradient(135deg,var(--amber),#ea580c);color:#0f0d0b;font-weight:700;font-size:14px;border-radius:11px;border:none;cursor:pointer;box-shadow:0 4px 18px rgba(217,119,6,.4);font-family:'DM Sans',sans-serif}
+.w-cta:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(217,119,6,.55)}
+
+/* ===== NOTE PAGE ===== */
+.npage{
+  position:relative;flex-shrink:0;border-radius:2px;
+  box-shadow:0 1px 2px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.18),0 16px 48px rgba(0,0,0,.32),inset 0 0 0 1px rgba(0,0,0,.15);
+  transition:box-shadow .3s,transform .3s;
+  overflow:visible;
+}
+.npage:hover{box-shadow:0 2px 4px rgba(0,0,0,.1),0 8px 24px rgba(0,0,0,.22),0 24px 64px rgba(0,0,0,.38),inset 0 0 0 1px rgba(217,119,6,.2),0 0 0 1px rgba(217,119,6,.08)}
+
+/* Paper styles */
+.p-lined{background-image:linear-gradient(transparent calc(100% - 1px),rgba(180,155,110,.55) 1px);background-size:100% 32px}
+.p-wide{background-image:linear-gradient(transparent calc(100% - 1px),rgba(180,155,110,.55) 1px);background-size:100% 44px}
+.p-plain{}
+.p-grid{background-image:linear-gradient(rgba(180,160,120,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(180,160,120,.3) 1px,transparent 1px);background-size:26px 26px}
+.p-dot{background-image:radial-gradient(circle,rgba(160,135,95,.5) 1px,transparent 1px);background-size:22px 22px}
+
+/* Margin line + punches */
+.margin-line{position:absolute;left:74px;top:0;bottom:0;width:2px;z-index:3;pointer-events:none}
+.punch-holes{position:absolute;left:20px;top:0;bottom:0;width:24px;z-index:3;pointer-events:none;background-image:radial-gradient(circle at 50% 10%,rgba(0,0,0,.15) 9px,rgba(0,0,0,.05) 10px,transparent 11px),radial-gradient(circle at 50% 50%,rgba(0,0,0,.15) 9px,rgba(0,0,0,.05) 10px,transparent 11px),radial-gradient(circle at 50% 90%,rgba(0,0,0,.15) 9px,rgba(0,0,0,.05) 10px,transparent 11px);background-repeat:no-repeat}
+
+/* Page header strip */
+.pstrip{position:absolute;top:0;left:0;right:0;height:42px;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 90px;background:rgba(0,0,0,.04);border-bottom:1px dashed rgba(0,0,0,.08)}
+.pstrip-title{font-size:10px;font-family:'DM Sans',sans-serif;color:rgba(0,0,0,.3);font-style:italic}
+.pstrip-btns{display:flex;gap:4px}
+.pstrip-btn{width:24px;height:24px;border-radius:50%;border:none;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;background:rgba(0,0,0,.07);color:rgba(0,0,0,.4)}
+.pstrip-btn:hover{background:rgba(239,68,68,.2);color:#dc2626;transform:scale(1.1)}
+.pstrip-btn.up:hover{background:rgba(59,130,246,.2);color:#2563eb}
+.pstrip-btn.down:hover{background:rgba(16,185,129,.2);color:#059669}
+.pstrip-btn.dup:hover{background:rgba(217,119,6,.2);color:#92400e}
+
+.pnum{position:absolute;bottom:10px;right:16px;font-size:10px;font-family:'DM Sans',sans-serif;color:rgba(0,0,0,.22);z-index:4}
+
+/* Editable content */
+.pcontent{
+  position:relative;z-index:5;outline:none;width:100%;
+  background:transparent;border:none;
+  padding:56px 52px 52px 100px;
+  word-break:break-word;overflow-wrap:break-word;
+}
+.pcontent:empty::before{content:attr(placeholder);color:rgba(0,0,0,.22);pointer-events:none;font-style:italic;font-size:.95em}
+
+/* Draggable image */
+.nimg{position:absolute;cursor:move;border-radius:4px;border:2px dashed rgba(100,70,30,.3);min-width:80px;min-height:80px;resize:both;overflow:hidden;z-index:8;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.nimg img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.nimg-del{position:absolute;top:4px;right:4px;width:20px;height:20px;background:rgba(220,38,38,.85);color:#fff;border:none;border-radius:50%;font-size:13px;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:10;line-height:1}
+.nimg:hover .nimg-del{display:flex}
+
+/* Sticker */
+.nsticker{position:absolute;font-size:34px;cursor:move;user-select:none;z-index:9;line-height:1;transition:transform .15s;filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
+.nsticker:hover{transform:scale(1.2) rotate(5deg)}
+.nsticker-del{position:absolute;top:-7px;right:-7px;width:17px;height:17px;background:rgba(220,38,38,.9);color:#fff;border:none;border-radius:50%;font-size:10px;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:10;line-height:1}
+.nsticker:hover .nsticker-del{display:flex}
+
+/* ===================== HTML VIEWER PAGE ===================== */
+.html-page{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+.html-toolbar{
+  height:var(--toolbar-h);flex-shrink:0;
+  display:flex;align-items:center;gap:8px;padding:0 16px;
+  background:var(--surface);border-bottom:1px solid var(--border);
+}
+.html-toolbar-title{font-size:13px;font-weight:600;color:var(--text2)}
+.html-body{flex:1;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.html-pane{display:flex;flex-direction:column;overflow:hidden}
+.html-pane:first-child{border-right:1px solid var(--border)}
+.pane-header{padding:10px 16px;background:var(--card);border-bottom:1px solid var(--border);font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.5px;text-transform:uppercase;display:flex;align-items:center;gap:6px;flex-shrink:0}
+.pane-dot{width:8px;height:8px;border-radius:50%}
+textarea.html-input{
+  flex:1;resize:none;background:var(--bg);color:var(--text);
+  border:none;outline:none;padding:20px;
+  font-family:'Courier New',monospace;font-size:13px;line-height:1.7;
+  tab-size:2;
+}
+textarea.html-input::-webkit-scrollbar{width:6px}
+textarea.html-input::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* Preview frame area */
+.preview-wrap{flex:1;overflow:auto;background:#f0ebe0;position:relative}
+.preview-wrap iframe{width:100%;height:100%;border:none;background:#fff}
+
+/* Preview "paper" overlay when printing */
+.preview-print-btn{
+  position:absolute;bottom:16px;right:16px;
+  padding:10px 20px;border-radius:9px;
+  background:linear-gradient(135deg,var(--amber),#ea580c);
+  color:#0f0d0b;font-weight:700;font-size:13px;border:none;cursor:pointer;
+  box-shadow:0 4px 16px rgba(217,119,6,.4);font-family:'DM Sans',sans-serif;
+  display:flex;align-items:center;gap:6px;z-index:10;
+}
+.preview-print-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(217,119,6,.55)}
+
+/* ===== TOAST ===== */
+.toast{
+  position:fixed;bottom:28px;right:28px;
+  background:var(--card2);border:1px solid var(--amber);
+  border-radius:10px;padding:10px 18px;
+  font-size:12px;font-weight:500;color:var(--amber2);
+  box-shadow:0 8px 28px rgba(0,0,0,.5);z-index:9998;
+  opacity:0;transform:translateY(10px) scale(.97);pointer-events:none;
+  transition:all .28s cubic-bezier(.34,1.56,.64,1);
+}
+.toast.show{opacity:1;transform:translateY(0) scale(1)}
+
+/* ===== PRINT ===== */
+@media print{
+  body*{visibility:hidden}
+  .npage,.npage *{visibility:visible}
+  .npage{margin:20px auto;box-shadow:none!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  .pstrip-btn,.nimg-del,.nsticker-del{display:none!important}
+  .pcontent{border:none;outline:none;background:transparent}
+  .p-lined{background-image:linear-gradient(transparent calc(100% - 1px),rgba(180,155,110,.55) 1px)!important;background-size:100% 32px!important}
+  .p-wide{background-image:linear-gradient(transparent calc(100% - 1px),rgba(180,155,110,.55) 1px)!important;background-size:100% 44px!important}
+  .p-grid{background-image:linear-gradient(rgba(180,160,120,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(180,160,120,.3) 1px,transparent 1px)!important;background-size:26px 26px!important}
+  .p-dot{background-image:radial-gradient(circle,rgba(160,135,95,.5) 1px,transparent 1px)!important;background-size:22px 22px!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="hdr">
+  <div class="logo">
+    <span>Notes</span><span style="color:var(--text2)">Studio</span>
+    <span class="logo-badge">PRO</span>
+  </div>
+
+  <div class="page-tabs">
+    <button class="ptab active" onclick="switchPage('notes')">✍️ Notes Editor</button>
+    <button class="ptab" onclick="switchPage('html')">🌐 HTML Viewer</button>
+  </div>
+
+  <div class="hdr-actions">
+    <span id="hdr-badge" class="pbadge">Pages: <b id="hdr-count">0</b></span>
+    <button class="hbtn" onclick="clearAllPages()">🗑 Clear All</button>
+    <button class="hbtn primary" onclick="printAllPages()">🖨️ Print / PDF</button>
+  </div>
+</header>
+
+<!-- ===== APP BODY ===== -->
+<div class="app-body">
+
+  <!-- ============= NOTES PAGE ============= -->
+  <div class="app-page visible" id="page-notes">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sb-tabs">
+        <button class="sbtab active" onclick="sbTab('design',this)">⚙️ Design</button>
+        <button class="sbtab" onclick="sbTab('format',this)">🖊 Format</button>
+        <button class="sbtab" onclick="sbTab('pages',this)">📄 Pages</button>
+        <button class="sbtab" onclick="sbTab('stickers',this)">✨ Fun</button>
+      </div>
+      <div class="sb-content">
+
+        <!-- DESIGN TAB -->
+        <div class="sb-panel active" id="sb-design">
+          <div class="section">
+            <div class="sec-title">📄 Page</div>
+            <div class="srow"><label class="lbl">Paper Style</label>
+              <select id="pageStyle">
+                <option value="p-lined">📏 Normal Lined</option>
+                <option value="p-wide">📏 Wide Lined</option>
+                <option value="p-plain">📄 Plain Paper</option>
+                <option value="p-grid">⊞ Grid Paper</option>
+                <option value="p-dot">· · Dotted</option>
+              </select>
+            </div>
+            <div class="srow"><label class="lbl">Page Size</label>
+              <select id="pageSize">
+                <option value="a4">A4 — 210 × 297mm</option>
+                <option value="a5">A5 — 148 × 210mm</option>
+                <option value="letter">Letter — 216 × 279mm</option>
+                <option value="a3">A3 — 297 × 420mm</option>
+              </select>
+            </div>
+            <div class="srow"><label class="lbl">Paper Color</label>
+              <div class="cdots" id="paperCdots">
+                <div class="cdot sel" style="background:#fffef5" data-c="#fffef5" onclick="pickPaper(this)" title="Cream"></div>
+                <div class="cdot" style="background:#f8f1e3" data-c="#f8f1e3" onclick="pickPaper(this)" title="Beige"></div>
+                <div class="cdot" style="background:#f0e8d5" data-c="#f0e8d5" onclick="pickPaper(this)" title="Warm"></div>
+                <div class="cdot" style="background:#e8f4f0" data-c="#e8f4f0" onclick="pickPaper(this)" title="Mint"></div>
+                <div class="cdot" style="background:#ece8f8" data-c="#ece8f8" onclick="pickPaper(this)" title="Lavender"></div>
+                <div class="cdot" style="background:#fce8ec" data-c="#fce8ec" onclick="pickPaper(this)" title="Rose"></div>
+                <div class="cdot" style="background:#e8f0fe" data-c="#e8f0fe" onclick="pickPaper(this)" title="Sky"></div>
+                <div class="cdot" style="background:#fffff0" data-c="#fffff0" onclick="pickPaper(this)" title="Ivory"></div>
+                <div class="cdot" style="background:#ffffff" data-c="#ffffff" onclick="pickPaper(this)" title="White" style="box-shadow:inset 0 0 0 1px #ccc"></div>
+                <div class="cdot" style="background:linear-gradient(135deg,#f59e0b,#d97706);font-size:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700" data-c="custom" onclick="document.getElementById('cpick').click()" title="Custom">+</div>
+              </div>
+              <input type="color" id="cpick" style="display:none;position:absolute;width:0;height:0" onchange="customPaper(this.value)">
+            </div>
+            <div class="srow"><label class="lbl">Margin Line</label>
+              <select id="marginClr">
+                <option value="#e04e4e">Red (Classic)</option>
+                <option value="#3b82f6">Blue</option>
+                <option value="#8b5cf6">Purple</option>
+                <option value="#10b981">Green</option>
+                <option value="transparent">None</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="sec-title">🔤 Font</div>
+            <div class="srow"><label class="lbl">Handwriting Font</label>
+              <select id="fontStyle" onchange="updateFontPreview()">
+                <option value="kalam">Kalam — Hindi ke liye best</option>
+                <option value="caveat">Caveat — Natural style</option>
+                <option value="reenie">Reenie Beanie — Beautiful</option>
+                <option value="patrick">Patrick Hand — Clean</option>
+                <option value="indie">Indie Flower — Playful</option>
+                <option value="architect">Architects Daughter</option>
+                <option value="homemade">Homemade Apple — Cursive</option>
+              </select>
+              <div class="fpreview" id="fpreview">यह एक नमूना text है ✍️</div>
+            </div>
+            <div class="slrow"><label>Font Size</label><input type="range" id="fontSize" min="14" max="30" value="19" oninput="slv('fsz',this.value+'px')"><span class="slval" id="fsz">19px</span></div>
+            <div class="slrow"><label>Line Gap</label><input type="range" id="lineSpacing" min="1.4" max="2.6" step=".1" value="1.85" oninput="slv('lsp',parseFloat(this.value).toFixed(1))"><span class="slval" id="lsp">1.85</span></div>
+            <div class="slrow"><label>Padding</label><input type="range" id="pagePad" min="40" max="100" value="56" oninput="slv('ppad',this.value+'px')"><span class="slval" id="ppad">56px</span></div>
+          </div>
+
+          <button class="sbtn sbtn-primary" onclick="addNewPage()">＋ Add New Page</button>
+        </div>
+
+        <!-- FORMAT TAB -->
+        <div class="sb-panel" id="sb-format">
+          <div class="section">
+            <div class="sec-title">✏️ Text Style</div>
+            <button class="sbtn" onclick="fmt('bold')"><b>B</b> Bold</button>
+            <button class="sbtn" onclick="fmt('italic')"><i>I</i> Italic</button>
+            <button class="sbtn" onclick="fmt('underline')"><u>U</u> Underline</button>
+            <button class="sbtn" onclick="fmt('strikeThrough')"><s>S</s> Strikethrough</button>
+            <button class="sbtn" onclick="fmt('removeFormat')">✕ Clear Format</button>
+          </div>
+          <div class="section">
+            <div class="sec-title">🖍 Highlight</div>
+            <button class="sbtn" style="background:rgba(254,249,195,.12);border-color:#fde047;color:#fde047" onclick="fmt('hiliteColor','#fef9c3')">🟡 Yellow</button>
+            <button class="sbtn" style="background:rgba(187,247,208,.1);border-color:#86efac;color:#86efac" onclick="fmt('hiliteColor','#dcfce7')">🟢 Green</button>
+            <button class="sbtn" style="background:rgba(196,181,253,.1);border-color:#a78bfa;color:#a78bfa" onclick="fmt('hiliteColor','#ede9fe')">🟣 Purple</button>
+            <button class="sbtn" style="background:rgba(254,202,202,.1);border-color:#fca5a5;color:#fca5a5" onclick="fmt('hiliteColor','#fee2e2')">🔴 Red</button>
+            <button class="sbtn" style="background:rgba(186,230,253,.1);border-color:#7dd3fc;color:#7dd3fc" onclick="fmt('hiliteColor','#e0f2fe')">🔵 Blue</button>
+          </div>
+          <div class="section">
+            <div class="sec-title">🎨 Ink Color</div>
+            <div class="ink-dots" id="inkDots">
+              <div class="inkdot sel" style="background:#1f2937" data-c="#1f2937" onclick="setInk(this)" title="Dark"></div>
+              <div class="inkdot" style="background:#1d4ed8" data-c="#1d4ed8" onclick="setInk(this)" title="Blue"></div>
+              <div class="inkdot" style="background:#7c3aed" data-c="#7c3aed" onclick="setInk(this)" title="Purple"></div>
+              <div class="inkdot" style="background:#dc2626" data-c="#dc2626" onclick="setInk(this)" title="Red"></div>
+              <div class="inkdot" style="background:#15803d" data-c="#15803d" onclick="setInk(this)" title="Green"></div>
+              <div class="inkdot" style="background:#92400e" data-c="#92400e" onclick="setInk(this)" title="Brown"></div>
+              <div class="inkdot" style="background:#0e7490" data-c="#0e7490" onclick="setInk(this)" title="Teal"></div>
+              <div class="inkdot" style="background:#9d174d" data-c="#9d174d" onclick="setInk(this)" title="Pink"></div>
+            </div>
+          </div>
+          <div class="section">
+            <div class="sec-title">📝 Insert</div>
+            <button class="sbtn" onclick="insDate()">📅 Aaj ki Tarikh</button>
+            <button class="sbtn" onclick="insLine()">— Divider Line</button>
+            <button class="sbtn" onclick="insBox()">☐ Task Checkbox</button>
+            <button class="sbtn" onclick="insTable()">⊞ Simple Table</button>
+            <button class="sbtn" onclick="addImage()">📷 Add Photo</button>
+          </div>
+        </div>
+
+        <!-- PAGES TAB -->
+        <div class="sb-panel" id="sb-pages">
+          <div class="section">
+            <div class="sec-title">📋 Pages List</div>
+            <div class="page-list" id="pageList">
+              <div style="font-size:12px;color:var(--text3);text-align:center;padding:20px 0">No pages yet</div>
+            </div>
+          </div>
+          <div class="section" style="margin-top:8px">
+            <button class="sbtn sbtn-primary" onclick="addNewPage()">＋ New Page</button>
+            <button class="sbtn sbtn-danger" onclick="deleteLastPage()">🗑 Delete Last Page</button>
+          </div>
+          <div class="section">
+            <div class="sec-title">📊 Stats</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+              <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center">
+                <div style="font-size:20px;font-weight:700;color:var(--amber2)" id="stat-pages">0</div>
+                <div style="font-size:10px;color:var(--text3)">Pages</div>
+              </div>
+              <div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center">
+                <div style="font-size:20px;font-weight:700;color:var(--amber2)" id="stat-words">0</div>
+                <div style="font-size:10px;color:var(--text3)">Words</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STICKERS / FUN TAB -->
+        <div class="sb-panel" id="sb-stickers">
+          <div class="section">
+            <div class="sec-title">😊 Emotions</div>
+            <div class="sticker-grid">
+              <span class="stico" onclick="addSticker(this.textContent)">😊</span><span class="stico" onclick="addSticker(this.textContent)">😍</span>
+              <span class="stico" onclick="addSticker(this.textContent)">🥳</span><span class="stico" onclick="addSticker(this.textContent)">🤔</span>
+              <span class="stico" onclick="addSticker(this.textContent)">😎</span><span class="stico" onclick="addSticker(this.textContent)">🥰</span>
+              <span class="stico" onclick="addSticker(this.textContent)">😂</span><span class="stico" onclick="addSticker(this.textContent)">🤩</span>
+              <span class="stico" onclick="addSticker(this.textContent)">😤</span><span class="stico" onclick="addSticker(this.textContent)">🫡</span>
+            </div>
+          </div>
+          <div class="section">
+            <div class="sec-title">📚 Study</div>
+            <div class="sticker-grid">
+              <span class="stico" onclick="addSticker(this.textContent)">⭐</span><span class="stico" onclick="addSticker(this.textContent)">✅</span>
+              <span class="stico" onclick="addSticker(this.textContent)">❌</span><span class="stico" onclick="addSticker(this.textContent)">💡</span>
+              <span class="stico" onclick="addSticker(this.textContent)">📌</span><span class="stico" onclick="addSticker(this.textContent)">🔥</span>
+              <span class="stico" onclick="addSticker(this.textContent)">💯</span><span class="stico" onclick="addSticker(this.textContent)">🏆</span>
+              <span class="stico" onclick="addSticker(this.textContent)">📖</span><span class="stico" onclick="addSticker(this.textContent)">✏️</span>
+              <span class="stico" onclick="addSticker(this.textContent)">🎯</span><span class="stico" onclick="addSticker(this.textContent)">💪</span>
+              <span class="stico" onclick="addSticker(this.textContent)">🧠</span><span class="stico" onclick="addSticker(this.textContent)">⚡</span>
+              <span class="stico" onclick="addSticker(this.textContent)">🔑</span><span class="stico" onclick="addSticker(this.textContent)">📝</span>
+            </div>
+          </div>
+          <div class="section">
+            <div class="sec-title">🌸 Decorative</div>
+            <div class="sticker-grid">
+              <span class="stico" onclick="addSticker(this.textContent)">🌸</span><span class="stico" onclick="addSticker(this.textContent)">🌈</span>
+              <span class="stico" onclick="addSticker(this.textContent)">🦋</span><span class="stico" onclick="addSticker(this.textContent)">🌻</span>
+              <span class="stico" onclick="addSticker(this.textContent)">🍀</span><span class="stico" onclick="addSticker(this.textContent)">🎀</span>
+              <span class="stico" onclick="addSticker(this.textContent)">💫</span><span class="stico" onclick="addSticker(this.textContent)">🌙</span>
+              <span class="stico" onclick="addSticker(this.textContent)">☀️</span><span class="stico" onclick="addSticker(this.textContent)">🌊</span>
+              <span class="stico" onclick="addSticker(this.textContent)">🎵</span><span class="stico" onclick="addSticker(this.textContent)">🎨</span>
+              <span class="stico" onclick="addSticker(this.textContent)">🦄</span><span class="stico" onclick="addSticker(this.textContent)">🌺</span>
+            </div>
+          </div>
+          <div class="section">
+            <div class="sec-title">🎨 Draw / Decorate</div>
+            <button class="sbtn" onclick="addColorBorder()">🎨 Colored Border</button>
+            <button class="sbtn" onclick="addWatermark()">💧 Watermark</button>
+          </div>
+        </div>
+
+      </div><!-- sb-content end -->
+    </aside>
+
+    <!-- EDITOR -->
+    <div class="editor-area">
+      <!-- Toolbar -->
+      <div class="toolbar">
+        <div class="tg">
+          <button class="tbtn t-accent" onclick="addNewPage()">＋ Page</button>
+          <button class="tbtn t-red" onclick="deleteLastPage()">🗑 Delete</button>
+        </div>
+        <div class="tg">
+          <button class="tbtn" onclick="fmt('bold')" title="Bold"><b style="font-size:13px">B</b></button>
+          <button class="tbtn" onclick="fmt('italic')" title="Italic"><i style="font-size:13px">I</i></button>
+          <button class="tbtn" onclick="fmt('underline')" title="Underline"><u style="font-size:13px">U</u></button>
+          <button class="tbtn" onclick="fmt('hiliteColor','#fef9c3')" title="Highlight" style="color:#fde047">🖍</button>
+        </div>
+        <div class="tg">
+          <button class="tbtn" onclick="addImage()">📷 Photo</button>
+          <button class="tbtn" onclick="insDate()">📅 Date</button>
+          <button class="tbtn" onclick="insBox()">☐ Task</button>
+          <button class="tbtn" onclick="insLine()">— Line</button>
+        </div>
+        <div class="tg">
+          <button class="tbtn t-blue" onclick="sbTab('format',null);switchSbTabByName('format')">🎨 Format</button>
+          <button class="tbtn" onclick="sbTab('stickers',null);switchSbTabByName('stickers')">✨ Stickers</button>
+        </div>
+        <div class="tspc"></div>
+        <div class="pbadge">Pages: <b id="toolbar-count">0</b> &nbsp;|&nbsp; Words: <b id="toolbar-words">0</b></div>
+        <button class="tbtn t-green" onclick="printAllPages()">🖨️ Print / PDF</button>
+      </div>
+
+      <!-- Canvas -->
+      <div class="canvas" id="canvas">
+        <div class="welcome" id="welcome">
+          <div class="w-icon">✍️</div>
+          <div class="w-title">Notes Studio Pro</div>
+          <p class="w-sub">Sidebar mein settings set karo — phir naya page add karke likhna shuru karo!</p>
+          <p style="font-size:12px;color:var(--text3);margin-top:4px">← Sidebar mein sab options hain</p>
+          <button class="w-cta" onclick="addNewPage()">✍️ Likhna Shuru Karo</button>
+        </div>
+      </div>
+    </div>
+  </div><!-- /page-notes -->
+
+  <!-- ============= HTML VIEWER PAGE ============= -->
+  <div class="app-page" id="page-html">
+    <div class="html-page">
+      <!-- HTML Toolbar -->
+      <div class="html-toolbar">
+        <span style="font-size:16px">🌐</span>
+        <span class="html-toolbar-title">HTML Code Viewer & PDF Printer</span>
+        <div style="flex:1"></div>
+        <button class="tbtn" onclick="clearHtml()" style="margin-right:4px">🗑 Clear</button>
+        <button class="tbtn" onclick="formatHtml()">✨ Format Code</button>
+        <div style="width:8px"></div>
+        <button class="tbtn t-green" onclick="printHtmlPage()">🖨️ Print Preview / PDF</button>
+      </div>
+
+      <div class="html-body">
+        <!-- Left: Code editor -->
+        <div class="html-pane">
+          <div class="pane-header">
+            <div class="pane-dot" style="background:#f59e0b"></div>
+            Code Editor — HTML Paste Karo
+            <span style="flex:1"></span>
+            <button class="tbtn" style="padding:3px 10px;font-size:11px" onclick="renderHtml()">▶ Run</button>
+          </div>
+          <textarea class="html-input" id="htmlInput" placeholder="Yahan apna HTML code paste karo...
+
+Example:
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;title&gt;My Page&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: Arial; padding: 20px; }
+    h1 { color: #d97706; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Hello World!&lt;/h1&gt;
+  &lt;p&gt;Yeh mera HTML page hai.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;" oninput="autoRender()" onkeydown="handleTab(event)"></textarea>
+        </div>
+
+        <!-- Right: Preview -->
+        <div class="html-pane" style="position:relative">
+          <div class="pane-header">
+            <div class="pane-dot" style="background:#10b981"></div>
+            Live Preview — Yahan dikhega
+            <span style="flex:1"></span>
+            <span id="html-status" style="font-size:11px;color:var(--text3)">Waiting...</span>
+          </div>
+          <div class="preview-wrap">
+            <iframe id="htmlPreview" sandbox="allow-scripts allow-same-origin"></iframe>
+          </div>
+          <button class="preview-print-btn" onclick="printHtmlPage()">🖨️ Print This as PDF</button>
+        </div>
+      </div>
+    </div>
+  </div><!-- /page-html -->
+
+</div><!-- /app-body -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================================================
+   NOTES STUDIO PRO — Full Script
+   ====================================================== */
+
+// State
+let pageCounter = 0;
+let currentInk = '#1f2937';
+let currentPaper = '#fffef5';
+let lastFocused = null;
+const fontMap = {
+  kalam:"'Kalam',cursive",caveat:"'Caveat',cursive",reenie:"'Reenie Beanie',cursive",
+  patrick:"'Patrick Hand',cursive",indie:"'Indie Flower',cursive",
+  architect:"'Architects Daughter',cursive",homemade:"'Homemade Apple',cursive"
+};
+const sizeMap = {
+  a4:{w:'794px',h:'1123px'},a5:{w:'559px',h:'794px'},
+  letter:{w:'816px',h:'1056px'},a3:{w:'1123px',h:'1587px'}
+};
+
+/* ----- Page Switcher ----- */
+function switchPage(id) {
+  document.querySelectorAll('.app-page').forEach(p=>p.classList.remove('visible'));
+  document.getElementById('page-'+id).classList.add('visible');
+  document.querySelectorAll('.ptab').forEach((t,i)=>{
+    t.classList.toggle('active',['notes','html'][i]===id);
+  });
+}
+
+/* ----- Sidebar Tabs ----- */
+function sbTab(name, btn) {
+  document.querySelectorAll('.sb-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('sb-'+name).classList.add('active');
+  document.querySelectorAll('.sbtab').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  else {
+    const tabs=['design','format','pages','stickers'];
+    document.querySelectorAll('.sbtab')[tabs.indexOf(name)]?.classList.add('active');
+  }
+}
+function switchSbTabByName(name){sbTab(name,null)}
+
+/* ----- Slider value ----- */
+function slv(id, val){ document.getElementById(id).textContent=val; }
+
+/* ----- Font preview ----- */
+function updateFontPreview(){
+  const f=document.getElementById('fontStyle').value;
+  document.getElementById('fpreview').style.fontFamily=fontMap[f];
+}
+
+/* ----- Paper color ----- */
+function pickPaper(el){
+  document.querySelectorAll('#paperCdots .cdot').forEach(d=>d.classList.remove('sel'));
+  el.classList.add('sel');
+  if(el.dataset.c!=='custom') currentPaper=el.dataset.c;
+}
+function customPaper(v){
+  currentPaper=v;
+  document.querySelectorAll('#paperCdots .cdot').forEach(d=>d.classList.remove('sel'));
+  document.querySelectorAll('#paperCdots .cdot')[9]?.classList.add('sel');
+}
+
+/* ----- Get settings ----- */
+function gs(){
+  return {
+    style:document.getElementById('pageStyle').value,
+    color:currentPaper,
+    font:document.getElementById('fontStyle').value,
+    size:document.getElementById('pageSize').value,
+    fs:document.getElementById('fontSize').value,
+    ls:document.getElementById('lineSpacing').value,
+    pad:document.getElementById('pagePad').value,
+    mc:document.getElementById('marginClr').value
+  };
+}
+
+/* ============= ADD NEW PAGE ============= */
+function addNewPage(){
+  const s=gs(), sz=sizeMap[s.size]||sizeMap.a4;
+  document.getElementById('welcome').style.display='none';
+
+  pageCounter++;
+  const page=document.createElement('div');
+  page.className=`npage ${s.style}`;
+  page.id=`np-${pageCounter}`;
+  page.dataset.num=pageCounter;
+  page.style.cssText=`background-color:${s.color};font-family:${fontMap[s.font]};font-size:${s.fs}px;line-height:${s.ls};width:${sz.w};min-height:${sz.h}`;
+
+  // Punch holes
+  const ph=document.createElement('div');ph.className='punch-holes';page.appendChild(ph);
+
+  // Margin line
+  if(s.mc!=='transparent'){
+    const ml=document.createElement('div');ml.className='margin-line';ml.style.background=s.mc;page.appendChild(ml);
+  }
+
+  // Page strip (title bar)
+  const strip=document.createElement('div');
+  strip.className='pstrip';
+  strip.innerHTML=`
+    <span class="pstrip-title">Page ${pageCounter}</span>
+    <div class="pstrip-btns">
+      <button class="pstrip-btn up" title="Move Up" onclick="movePage('${page.id}','up')">↑</button>
+      <button class="pstrip-btn down" title="Move Down" onclick="movePage('${page.id}','down')">↓</button>
+      <button class="pstrip-btn dup" title="Duplicate" onclick="dupPage('${page.id}')">⎘</button>
+      <button class="pstrip-btn" title="Delete Page" onclick="deletePage('${page.id}')" style="background:rgba(239,68,68,.1);color:#f87171" onmouseover="this.style.background='rgba(239,68,68,.25)'" onmouseout="this.style.background='rgba(239,68,68,.1)'">🗑</button>
+    </div>`;
+  page.appendChild(strip);
+
+  // Page number
+  const pn=document.createElement('div');pn.className='pnum';pn.textContent=`— ${pageCounter} —`;page.appendChild(pn);
+
+  // Editable content
+  const content=document.createElement('div');
+  content.className='pcontent';
+  content.contentEditable='true';
+  content.setAttribute('placeholder','Yahan likhna shuru karo...');
+  content.style.cssText=`padding:56px ${s.pad}px ${s.pad}px ${parseInt(s.pad)+44}px;color:${currentInk}`;
+  content.addEventListener('focus',()=>{lastFocused=content;});
+  content.addEventListener('input',updateStats);
+  page.appendChild(content);
+
+  // Animate
+  page.style.opacity='0';page.style.transform='translateY(24px) scale(.97)';
+  document.getElementById('canvas').appendChild(page);
+  page.scrollIntoView({behavior:'smooth',block:'center'});
+  setTimeout(()=>{
+    page.style.transition='opacity .35s ease,transform .35s ease';
+    page.style.opacity='1';page.style.transform='translateY(0) scale(1)';
+    setTimeout(()=>{content.focus();},100);
+  },10);
+
+  updateAll();
+  showToast(`✍️ Page ${pageCounter} add hua!`);
+}
+
+/* ----- Delete specific page ----- */
+function deletePage(id){
+  const pg=document.getElementById(id);
+  if(!pg) return;
+  pg.style.transition='opacity .25s,transform .25s';
+  pg.style.opacity='0';pg.style.transform='scale(.95)';
+  setTimeout(()=>{pg.remove();updateAll();showToast('🗑 Page delete hua');},260);
+}
+
+/* ----- Delete last page ----- */
+function deleteLastPage(){
+  const pages=document.querySelectorAll('.npage');
+  if(!pages.length){showToast('Koi page nahi hai!');return;}
+  deletePage(pages[pages.length-1].id);
+}
+
+/* ----- Clear all ----- */
+function clearAllPages(){
+  if(!document.querySelectorAll('.npage').length){showToast('Koi page nahi hai!');return;}
+  if(!confirm('Sare pages delete karna chahte ho?')) return;
+  document.querySelectorAll('.npage').forEach(p=>p.remove());
+  document.getElementById('welcome').style.display='flex';
+  updateAll();showToast('🗑 Sare pages delete ho gaye');
+}
+
+/* ----- Move page ----- */
+function movePage(id,dir){
+  const pg=document.getElementById(id),canvas=document.getElementById('canvas');
+  if(!pg) return;
+  if(dir==='up'&&pg.previousElementSibling&&pg.previousElementSibling.classList.contains('npage'))
+    canvas.insertBefore(pg,pg.previousElementSibling);
+  else if(dir==='down'&&pg.nextElementSibling&&pg.nextElementSibling.classList.contains('npage'))
+    canvas.insertBefore(pg.nextElementSibling,pg);
+  updateAll();
+}
+
+/* ----- Duplicate page ----- */
+function dupPage(id){
+  const pg=document.getElementById(id);
+  if(!pg) return;
+  const clone=pg.cloneNode(true);
+  pageCounter++;
+  clone.id=`np-${pageCounter}`;
+  clone.style.opacity='0';
+  pg.after(clone);
+  setTimeout(()=>{clone.style.transition='opacity .3s';clone.style.opacity='1';},10);
+  updateAll();showToast('⎘ Page duplicate hua!');
+}
+
+/* ----- Update all UI ----- */
+function updateAll(){
+  const pages=document.querySelectorAll('.npage');
+  const count=pages.length;
+  document.getElementById('toolbar-count').textContent=count;
+  document.getElementById('hdr-count').textContent=count;
+  document.getElementById('stat-pages').textContent=count;
+  if(count===0) document.getElementById('welcome').style.display='flex';
+  rebuildPageList(pages);
+  updateStats();
+}
+
+function rebuildPageList(pages){
+  const list=document.getElementById('pageList');
+  if(!pages.length){list.innerHTML='<div style="font-size:12px;color:var(--text3);text-align:center;padding:20px 0">No pages yet</div>';return;}
+  list.innerHTML='';
+  pages.forEach((pg,i)=>{
+    const item=document.createElement('div');
+    item.className='page-item';
+    item.innerHTML=`
+      <div class="pi-num">${i+1}</div>
+      <div class="pi-name">Page ${pg.dataset.num||i+1}</div>
+      <button class="pi-del" title="Delete" onclick="deletePage('${pg.id}');event.stopPropagation()">×</button>`;
+    item.onclick=()=>pg.scrollIntoView({behavior:'smooth',block:'center'});
+    list.appendChild(item);
+  });
+}
+
+function updateStats(){
+  let words=0;
+  document.querySelectorAll('.pcontent').forEach(c=>{
+    words+=c.innerText.trim().split(/\s+/).filter(Boolean).length;
+  });
+  document.getElementById('toolbar-words').textContent=words;
+  document.getElementById('stat-words').textContent=words;
+}
+
+/* ============= FORMATTING ============= */
+function fmt(cmd,val){
+  document.execCommand(cmd,false,val||null);
+}
+
+function setInk(el){
+  document.querySelectorAll('#inkDots .inkdot').forEach(d=>d.classList.remove('sel'));
+  el.classList.add('sel');
+  currentInk=el.dataset.c;
+  document.execCommand('foreColor',false,currentInk);
+}
+
+/* ============= INSERT ============= */
+function insDate(){
+  const d=new Date(),ds=d.toLocaleDateString('hi-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.execCommand('insertHTML',false,`<span style="color:#92400e;font-weight:bold">📅 ${ds}</span>`);
+}
+function insLine(){
+  document.execCommand('insertHTML',false,'<br><hr style="border:none;border-top:1.5px solid rgba(0,0,0,.15);margin:10px 0"><br>');
+}
+function insBox(){
+  document.execCommand('insertHTML',false,'<span contenteditable="true">☐&nbsp;&nbsp;</span>');
+}
+function insTable(){
+  document.execCommand('insertHTML',false,`
+    <table style="border-collapse:collapse;margin:8px 0;font-size:.9em">
+      <tr><td style="border:1px solid rgba(0,0,0,.25);padding:6px 12px;min-width:80px">&nbsp;</td><td style="border:1px solid rgba(0,0,0,.25);padding:6px 12px;min-width:80px">&nbsp;</td><td style="border:1px solid rgba(0,0,0,.25);padding:6px 12px;min-width:80px">&nbsp;</td></tr>
+      <tr><td style="border:1px solid rgba(0,0,0,.25);padding:6px 12px">&nbsp;</td><td style="border:1px solid rgba(0,0,0,.25);padding:6px 12px">&nbsp;</td><td style="border:1px solid rgba(0,0,0,.25);padding:6px 12px">&nbsp;</td></tr>
+      <tr><td style="border:1px solid rgba(0,0,0,.25);padding:6px 12px">&nbsp;</td><td style="border:1px solid rgba(0,0,0,.25);padding:6px 12px">&nbsp;</td><td style="border:1px solid rgba(0,0,0,.25);padding:6px 12px">&nbsp;</td></tr>
+    </table><br>`);
+}
+
+/* ============= IMAGES ============= */
+function addImage(){
+  const input=document.createElement('input');input.type='file';input.accept='image/*';
+  input.onchange=e=>{
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const lastPg=document.querySelector('.npage:last-child');
+      if(!lastPg){showToast('Pehle page add karo!');return;}
+      const wrap=document.createElement('div');wrap.className='nimg';
+      wrap.style.cssText='top:160px;left:200px;width:220px;height:170px';
+      const img=document.createElement('img');img.src=ev.target.result;img.draggable=false;
+      const del=document.createElement('button');del.className='nimg-del';del.textContent='×';del.onclick=()=>wrap.remove();
+      wrap.appendChild(img);wrap.appendChild(del);
+      lastPg.appendChild(wrap);makeDraggable(wrap);
+      showToast('📷 Photo add hua!');
+    };
+    reader.readAsDataURL(e.target.files[0]);
+  };
+  input.click();
+}
+
+/* ============= STICKERS ============= */
+function addSticker(emoji){
+  const lastPg=document.querySelector('.npage:last-child');
+  if(!lastPg){showToast('Pehle page add karo!');return;}
+  const s=document.createElement('div');s.className='nsticker';
+  s.style.cssText=`top:${120+Math.random()*250}px;left:${80+Math.random()*400}px`;
+  s.textContent=emoji;
+  const del=document.createElement('button');del.className='nsticker-del';del.textContent='×';del.onclick=()=>s.remove();
+  s.appendChild(del);
+  lastPg.appendChild(s);makeDraggable(s);
+  showToast(`${emoji} Sticker add hua!`);
+}
+
+/* ============= DECORATIVE ============= */
+function addColorBorder(){
+  const lastPg=document.querySelector('.npage:last-child');
+  if(!lastPg){showToast('Pehle page add karo!');return;}
+  const colors=['#d97706','#dc2626','#7c3aed','#0e7490','#15803d'];
+  const c=colors[Math.floor(Math.random()*colors.length)];
+  lastPg.style.outline=`4px solid ${c}`;
+  lastPg.style.outlineOffset='-4px';
+  showToast('🎨 Border add hua!');
+}
+function addWatermark(){
+  const lastPg=document.querySelector('.npage:last-child');
+  if(!lastPg){showToast('Pehle page add karo!');return;}
+  const txt=prompt('Watermark text?','DRAFT');
+  if(!txt) return;
+  const wm=document.createElement('div');
+  wm.style.cssText=`position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:64px;font-weight:900;color:rgba(0,0,0,0.06);z-index:1;pointer-events:none;white-space:nowrap;font-family:'Playfair Display',serif;user-select:none`;
+  wm.textContent=txt;lastPg.appendChild(wm);
+  showToast('💧 Watermark add hua!');
+}
+
+/* ============= DRAGGABLE ============= */
+function makeDraggable(el){
+  let x0,y0,l0,t0;
+  el.addEventListener('mousedown',e=>{
+    if(e.target.tagName==='BUTTON'||e.target.tagName==='IMG') return;
+    e.preventDefault();
+    x0=e.clientX;y0=e.clientY;l0=parseInt(el.style.left)||0;t0=parseInt(el.style.top)||0;
+    const mv=e=>{el.style.left=(l0+e.clientX-x0)+'px';el.style.top=(t0+e.clientY-y0)+'px';};
+    const up=()=>{document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);};
+    document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);
+  });
+}
+
+/* ============= PRINT ============= */
+function printAllPages(){
+  const pages=document.querySelectorAll('.npage');
+  if(!pages.length){showToast('Koi page nahi hai!');return;}
+  let html='';
+  pages.forEach(p=>{
+    const clone=p.cloneNode(true);
+    clone.querySelectorAll('.pstrip-btn,.nimg-del,.nsticker-del').forEach(b=>b.remove());
+    html+=clone.outerHTML;
+  });
+  const win=window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Notes Studio Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Caveat:wght@400;700&family=Reenie+Beanie&family=Patrick+Hand&family=Indie+Flower&family=Architects+Daughter&family=Homemade+Apple&display=swap" rel="stylesheet">
+    <style>
+      *{margin:0;padding:0;box-sizing:border-box}body{background:#e8e0d4;padding:30px}
+      .npage{margin:0 auto 40px;border-radius:2px;box-shadow:0 4px 20px rgba(0,0,0,.18);-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+      .p-lined{background-image:linear-gradient(transparent calc(100% - 1px),rgba(180,155,110,.55) 1px)!important;background-size:100% 32px!important}
+      .p-wide{background-image:linear-gradient(transparent calc(100% - 1px),rgba(180,155,110,.55) 1px)!important;background-size:100% 44px!important}
+      .p-grid{background-image:linear-gradient(rgba(180,160,120,.3) 1px,transparent 1px),linear-gradient(90deg,rgba(180,160,120,.3) 1px,transparent 1px)!important;background-size:26px 26px!important}
+      .p-dot{background-image:radial-gradient(circle,rgba(160,135,95,.5) 1px,transparent 1px)!important;background-size:22px 22px!important}
+      .pstrip{display:none!important}.pstrip-btn{display:none!important}
+      .pcontent{border:none;outline:none;background:transparent}
+      @media print{body{background:none;padding:0}.npage{margin:0 auto;box-shadow:none;page-break-after:always}}
+    </style></head><body>
+    <div style="display:flex;flex-direction:column;align-items:center">${html}</div>
+    </body></html>`);
+  win.document.close();setTimeout(()=>win.print(),800);
+}
+
+/* ============= HTML VIEWER ============= */
+let renderTimer=null;
+function autoRender(){
+  clearTimeout(renderTimer);
+  renderTimer=setTimeout(renderHtml,600);
+}
+function renderHtml(){
+  const code=document.getElementById('htmlInput').value.trim();
+  const frame=document.getElementById('htmlPreview');
+  document.getElementById('html-status').textContent='Rendered ✓';
+  document.getElementById('html-status').style.color='#34d399';
+  if(!code){frame.srcdoc='<html><body style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;color:#999;font-size:14px">Koi code nahi hai preview ke liye</body></html>';return;}
+  frame.srcdoc=code;
+}
+function clearHtml(){
+  document.getElementById('htmlInput').value='';
+  document.getElementById('htmlPreview').srcdoc='';
+  document.getElementById('html-status').textContent='Cleared';
+  document.getElementById('html-status').style.color='var(--text3)';
+}
+function formatHtml(){
+  const ta=document.getElementById('htmlInput');
+  let code=ta.value;
+  let indent=0,result='',lines=code.replace(/>\s*</g,'>\n<').split('\n');
+  const INC=/<[^\/!][^>]*[^\/]>$/i,DEC=/^<\//i,SELF=/\/>$|<(br|hr|img|input|meta|link)[^>]*>/i;
+  lines.forEach(l=>{
+    l=l.trim();if(!l)return;
+    if(DEC.test(l)&&indent>0)indent--;
+    result+='  '.repeat(indent)+l+'\n';
+    if(INC.test(l)&&!SELF.test(l))indent++;
+  });
+  ta.value=result.trim();
+  showToast('✨ Code formatted!');
+}
+function handleTab(e){
+  if(e.key==='Tab'){
+    e.preventDefault();
+    const ta=document.getElementById('htmlInput');
+    const s=ta.selectionStart,en=ta.selectionEnd;
+    ta.value=ta.value.substring(0,s)+'  '+ta.value.substring(en);
+    ta.selectionStart=ta.selectionEnd=s+2;
+  }
+}
+function printHtmlPage(){
+  const code=document.getElementById('htmlInput').value.trim();
+  if(!code){showToast('HTML code nahi hai!');return;}
+  const win=window.open('','_blank');
+  win.document.write(code);
+  win.document.close();
+  setTimeout(()=>win.print(),700);
+}
+
+/* ============= TOAST ============= */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+/* ============= INIT ============= */
+updateFontPreview();
+</script>
+</body>
+</html>
